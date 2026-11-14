@@ -1,7 +1,7 @@
 import createNS from '@common/debug-frontend';
 import { ME, ML_ERROR3 } from '@common/logger';
 import { sinpi } from '@trig/sinpi';
-import BesselK from '../besselK';
+import { BesselK } from '../besselK';
 import { I_bessel } from './IBessel';
 
 import { exp, trunc, floor, PI } from '@lib/r-func';
@@ -11,7 +11,7 @@ const printer = createNS('besselI');
 // Modified Bessel function of the first kind
 
 /* .Internal(besselI(*)) : */
-function BesselI(x: number, nu: number, exponScaled = false): number {
+export function BesselI(x: number, nu: number, exponScaled = false): number {
     /* NaNs propagated correctly */
     if (isNaN(x) || isNaN(nu)) return x + nu;
     if (x < 0) {
@@ -45,4 +45,3 @@ function BesselI(x: number, nu: number, exponScaled = false): number {
     return x;
 }
 
-export default BesselI;

@@ -3,7 +3,7 @@ import createNS from '@common/debug-frontend';
 import { ME, ML_ERROR3 } from '@common/logger';
 import { cospi } from '@trig/cospi';
 import { sinpi } from '@trig/sinpi';
-import BesselJ from '../besselJ';
+import { BesselJ } from '../besselJ';
 import { Y_bessel } from './Ybessel';
 
 import {
@@ -13,7 +13,7 @@ import {
 
 const printer = createNS('BesselY');
 
-function BesselY(x: number, nu: number): number {
+export function BesselY(x: number, nu: number): number {
     //double
 
     /* NaNs propagated correctly */
@@ -53,4 +53,3 @@ function BesselY(x: number, nu: number): number {
     return rc.x;
 }
 
-export default BesselY;

@@ -6,14 +6,14 @@ import { ME, ML_ERROR3 } from '@common/logger';
 
 import { cospi } from '@trig/cospi';
 import { sinpi } from '@trig/sinpi';
-import BesselY from '../besselY';
+import { BesselY } from '../besselY';
 import { J_bessel } from './Jbessel';
 
 import { floor } from '@lib/r-func';
 
 const printer = createNS('BesselJ');
 
-function BesselJ(x: number, nu: number): number {
+export function BesselJ(x: number, nu: number): number {
     /* NaNs propagated correctly */
     if (isNaN(x) || isNaN(nu)) return x + nu;
     if (x < 0) {
@@ -59,5 +59,3 @@ function BesselJ(x: number, nu: number): number {
     }
     return rc.x; // bj[nb - 1];
 }
-
-export default BesselJ;

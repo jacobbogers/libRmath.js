@@ -4,6 +4,7 @@ import { mkdirSync, readFileSync, rmSync } from 'node:fs';
 import { writeFileSync } from 'node:fs';
 import { join, relative, dirname, extname } from 'node:path';
 import { parse } from 'acorn';
+// @ts-ignore escodegen has no type declarations
 import { generate } from 'escodegen';
 import { verifyPaths, rankPaths, resolveToFullPath } from './helpers.mjs';
 import { recursiveDescend } from './nodeWalker';

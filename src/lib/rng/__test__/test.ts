@@ -26,8 +26,7 @@ class MyIRNG extends IRNG {
 describe('irng', function n() {
     it('test emitting event on init', () => {
         const usr = new MyIRNG();
-        const fn = (seed: number) => seed;
-        let calledWith = [];
+        let calledWith: unknown[] = [];
         const mockCallback = (...args: any[]) => calledWith.push(args);
         usr.register(MessageType.INIT, mockCallback);
         usr.init(1234);
@@ -43,7 +42,6 @@ describe('irng', function n() {
 
     it('test unregister specific callback', () => {
         const usr = new MyIRNG();
-        const fn = (seed: number) => seed;
         let cnt = 0;
         const mockCallback = () => cnt++;
         usr.register(MessageType.INIT, mockCallback);
@@ -54,7 +52,6 @@ describe('irng', function n() {
 
     it('test unregister all callbacks', () => {
         const usr = new MyIRNG();
-        const fn = (seed: number) => seed;
         let cnt = 0;
         const mockCallback = () => cnt++;
         usr.register(MessageType.INIT, mockCallback);
@@ -64,7 +61,6 @@ describe('irng', function n() {
     });
     it('test register 2 callbacks and remove 1', () => {
         const usr = new MyIRNG();
-        const fn = (seed: number) => seed;
         let cnt1 = 0;
         let cnt2 = 0;
         const mockCallback1 = () => cnt1++;
@@ -79,7 +75,6 @@ describe('irng', function n() {
     });
     it('unregister nonexisting callback', () => {
         const usr = new MyIRNG();
-        const fn = (seed: number) => seed;
         let cnt1 = 0;
         const mockCallback1 = () => cnt1++;
         usr.unregister(MessageType.INIT, mockCallback1);

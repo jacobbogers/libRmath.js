@@ -32,9 +32,8 @@
             "@dist/*": ["lib/distributions/*"],
         },
         "resolveJsonModule": true,
-        "types": ["node", "vitest"],
-        "typeRoots": ["src/packages/test-helpers/jest-ext.d.ts", "node_modules/@types"],
-
+        "types": ["node", "vitest/globals"],
+        "typeRoots":["node_modules/@types", "node_modules"],
         "declaration": false,
         "outDir": "dist/tsc",
         "preserveConstEnums": true,

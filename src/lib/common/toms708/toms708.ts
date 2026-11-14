@@ -398,10 +398,10 @@ export class Toms708 {
     c*/
         //double J0, J1, LAMBDA;
 
-        const a0 = new Array<number>(21).fill(0);
-        const b0 = new Array<number>(21).fill(0);
-        const c = new Array<number>(21).fill(0);
-        const d = new Array<number>(21).fill(0);
+        const a0 = new Array<number>(22).fill(0);
+        const b0 = new Array<number>(22).fill(0);
+        const c = new Array<number>(22).fill(0);
+        const d = new Array<number>(22).fill(0);
 
         // C
         // C  NUM IS THE MAXIMUM VALUE THAT N CAN TAKE IN THE DO LOOP
@@ -441,12 +441,12 @@ export class Toms708 {
         const z = 0.5 * (z0 / e1);
         const z2 = f + f;
 
-        a0[0] = (2.0 / 3.0) * r1;
-        c[0] = -0.5 * a0[0];
-        d[0] = -c[0];
+        a0[1] = (2.0 / 3.0) * r1;
+        c[1] = -0.5 * a0[1];
+        d[1] = -c[1];
         let j0 = (0.5 / e0) * Toms708.erfc1(1, z0);
         let j1 = e1;
-        let sum = j0 + d[0] * w0 * j1;
+        let sum = j0 + d[1] * w0 * j1;
 
         let s = 1.0;
         const h2 = h * h;
@@ -689,105 +689,86 @@ export class Toms708 {
         //
         const e = 0.918938533204673;
 
-        let a = 0.0;
-        let b = 0.0;
-        let c = 0.0;
+        let a = Math.min(a0, b0);
+        let b = Math.max(a0, b0);
         let h = 0.0;
-        let i = 0;
         let n = 0;
-        let u = 0.0;
-        let v = 0.0;
         let w = 0.0;
         let z = 0.0;
 
-        a = Math.min(a0, b0);
-        b = Math.max(a0, b0);
+        if (a >= 8.0) {
+            // C
+            // C  PROCEDURE WHEN A .GE. 8
+            // C
+            w = Toms708.bcorr(a, b);
+            h = a / b;
+            const c = h / (1.0 + h);
+            const u = -((a - 0.5) * log(c));
+            const v = b * Toms708.alnrel(h);
+            if (u > v) return -0.5 * log(b) + e + w - u - v;
+            return -0.5 * log(b) + e + w - v - u;
+        }
 
-        if (a < 1) {
+        if (a < 1.0) {
             // C
             // C  PROCEDURE WHEN A .LT. 1
             // C
-            if (b < 8.0) return Toms708.gamln(a) + Toms708.algdiv(a, b);
-            else return Toms708.gamln(a) + Toms708.gamln(b) - Toms708.gamln(a + b);
-        } else if (a >= 1 && a < 8) {
-            // C
-            // C  PROCEDURE WHEN 1 <= A .LT. 8
-            // C
-            if (a < 2 && b < 2) {
+            if (b < 8.0) return Toms708.gamln(a) + (Toms708.gamln(b) - Toms708.gamln(a + b));
+            return Toms708.gamln(a) + Toms708.algdiv(a, b);
+        }
+
+        // C
+        // C  PROCEDURE WHEN 1 <= A .LT. 8
+        // C
+        if (a <= 2.0) {
+            if (b <= 2.0) {
                 return Toms708.gamln(a) + Toms708.gamln(b) - Toms708.gsumln(a, b);
-            } else if (b > 2) {
-                w = 0.0;
-                if (b < 8.0) {
-                    // C
-                    // C  REDUCTION OF B WHEN B .LT. 8
-                    // C
-                    n = trunc(b - 1.0);
-                    z = 1.0;
-
-                    for (i = 1; i <= n; i++) {
-                        b--;
-                        z *= b / (a + b);
-                    }
-
-                    return w + log(z) + (Toms708.gamln(a) + Toms708.gamln(b) - Toms708.gsumln(a, b));
-                } else return Toms708.gamln(a) + Toms708.algdiv(a, b);
-            } else if (a > 2) {
-                if (b > 1000.0) {
-                    // C
-                    // C  REDUCTION OF A WHEN B .GT. 1000
-                    // C
-                    n = trunc(a - 1.0);
-                    w = 1.0;
-
-                    for (i = 1; i <= n; i++) {
-                        a--;
-                        w = w * (a / (1.0 + a / b));
-                    }
-
-                    return log(w) - n * log(b) + (Toms708.gamln(a) + Toms708.algdiv(a, b));
-                }
-
+            }
+            w = 0.0;
+            if (b >= 8.0) {
+                return Toms708.gamln(a) + Toms708.algdiv(a, b);
+            }
+            // continue with REDUCTION OF B WHEN B .LT. 8
+        } else {
+            if (b > 1000.0) {
                 // C
-                // C  REDUCTION OF A WHEN B <= 1000
+                // C  REDUCTION OF A WHEN B .GT. 1000
                 // C
-
                 n = trunc(a - 1.0);
                 w = 1.0;
-
-                for (i = 1; i <= n; i++) {
+                for (let i = 1; i <= n; i++) {
                     a--;
-                    h = a / b;
-                    w *= h / (1.0 + h);
+                    w *= a / (1.0 + a / b);
                 }
-
-                w = log(w);
-                if (b < 8.0) {
-                    // C
-                    // C  REDUCTION OF B WHEN B .LT. 8
-                    // C
-                    n = trunc(b - 1.0);
-                    z = 1.0;
-
-                    for (i = 1; i <= n; i++) {
-                        b--;
-                        z *= b / (a + b);
-                    }
-
-                    return w + log(z) + (Toms708.gamln(a) + Toms708.gamln(b) - Toms708.gsumln(a, b));
-                } else return w + Toms708.gamln(a) + Toms708.algdiv(a, b);
+                return log(w) - n * log(b) + (Toms708.gamln(a) + Toms708.algdiv(a, b));
             }
-        } //else
-        // C
-        // C  PROCEDURE WHEN A .GE. 8
-        // C
-        w = Toms708.bcorr(a, b);
-        h = a / b;
-        c = h / (1.0 + h);
-        u = -((a - 0.5) * log(c));
-        v = b * Toms708.alnrel(h);
+            // C
+            // C  REDUCTION OF A WHEN B <= 1000
+            // C
+            n = trunc(a - 1.0);
+            w = 1.0;
+            for (let i = 1; i <= n; i++) {
+                a--;
+                h = a / b;
+                w *= h / (1.0 + h);
+            }
+            w = log(w);
+            if (b >= 8.0) {
+                return w + Toms708.gamln(a) + Toms708.algdiv(a, b);
+            }
+            // continue with REDUCTION OF B WHEN B .LT. 8
+        }
 
-        if (u > v) return -0.5 * log(b) + e + w - u - v;
-        else return -0.5 * log(b) + e + w - v - u;
+        // C
+        // C  REDUCTION OF B WHEN B .LT. 8
+        // C
+        n = trunc(b - 1.0);
+        z = 1.0;
+        for (let i = 1; i <= n; i++) {
+            b--;
+            z *= b / (a + b);
+        }
+        return w + log(z) + (Toms708.gamln(a) + (Toms708.gamln(b) - Toms708.gsumln(a, b)));
     }
 
     public static bfrac(a: number, b: number, x: number, y: number, lambda: number, eps: number): number {
@@ -1034,107 +1015,98 @@ export class Toms708 {
         // C
         // C    Armido Didonato, Alfred Morris,
         // C    Algorithm 708:
-        // C    Significant Digit // Computation of the Incomplete Beta Function Ratios,
+        // C    Significant Digit Computation of the Incomplete Beta Function Ratios,
         // C    ACM Transactions on Mathematical Software,
         // C    Volume 18, Number 3, 1992, pages 360-373.
         // C
-        // C
-        // C  // CONST = 1/SQRT(2*PI)
+        // C  CONST = 1/SQRT(2*PI)
         // C
         const Const = 0.398942280401433;
 
         if (x === 0.0 || y === 0.0) return 0;
 
-        let b0;
         const a0 = Math.min(a, b);
-        let lnx;
-        let lny;
-        let c;
 
         if (a0 < 8.0) {
+            let lnx;
+            let lny;
             if (x <= 0.375) {
                 lnx = log(x);
                 lny = Toms708.alnrel(-x);
+            } else if (y <= 0.375) {
+                lnx = Toms708.alnrel(-y);
+                lny = log(y);
             } else {
-                if (y <= 0.375) {
-                    lnx = Toms708.alnrel(-y);
-                    lny = log(y);
-                } else {
-                    lnx = log(x);
-                    lny = log(y);
-                }
+                lnx = log(x);
+                lny = log(y);
+            }
 
-                let z = a * lnx + b * lny;
+            let z = a * lnx + b * lny;
 
-                if (a0 >= 1.0) {
-                    z -= Toms708.betaln(a, b);
-                    return Math.exp(z);
-                }
-                // C;
-                // C  procedure for a < 1 or b < 1
+            if (a0 >= 1.0) {
+                z -= Toms708.betaln(a, b);
+                return Math.exp(z);
+            }
+            // C
+            // C  PROCEDURE FOR A .LT. 1 OR B .LT. 1
+            // C
+            let b0 = Math.max(a, b);
+
+            if (b0 >= 8.0) {
                 // C
-                b0 = Math.max(a, b);
-
-                if (b0 < 8.0) {
-                    if (b0 <= 1.0) {
-                        // C
-                        // C  algorithm for b0 <= 1
-                        // C
-                        let dResult = Math.exp(z);
-                        if (dResult === 0.0) return 0;
-
-                        const apb = a + b;
-                        if (apb <= 1.0) {
-                            z = 1.0 + Toms708.gam1(apb);
-                        } else {
-                            const u = a + b - 1.0;
-                            z = (1.0 + Toms708.gam1(u)) / apb;
-                        }
-                        c = ((1.0 + Toms708.gam1(a)) * (1.0 + Toms708.gam1(b))) / z;
-                        dResult *= (a0 * c) / (1.0 + a0 / b0);
-                        return dResult;
-                    }
-                } else {
-                    let u = Toms708.gamln1(a0);
-                    const n = b0 - 1.0;
-                    if (n >= 1) {
-                        c = 1.0;
-                        for (let i = 1; i <= n; i++) {
-                            b0--;
-                            c *= b0 / (a0 + b0);
-                        }
-                        u = log(c) + u;
-                    }
-                    z -= u;
-                    b0--;
-                    const apb = a0 + b0;
-                    let t;
-
-                    if (apb <= 1.0) {
-                        t = 1.0 + Toms708.gam1(apb);
-                    } else {
-                        u = a0 + b0 - 1.0;
-                        t = (1.0 + Toms708.gam1(u)) / apb;
-                    }
-                    return (a0 * Math.exp(z) * (1.0 + Toms708.gam1(b0))) / t;
-                }
-                // C
-                // C  algorithm for b0 >= 8
+                // C  ALGORITHM FOR B0 .GE. 8
                 // C
                 const u = Toms708.gamln1(a0) + Toms708.algdiv(a0, b0);
                 return a0 * Math.exp(z - u);
             }
+
+            if (b0 <= 1.0) {
+                // C
+                // C  ALGORITHM FOR B0 <= 1
+                // C
+                const dResult = Math.exp(z);
+                if (dResult === 0.0) return 0;
+
+                const apb = a + b;
+                if (apb <= 1.0) {
+                    z = 1.0 + Toms708.gam1(apb);
+                } else {
+                    z = (1.0 + Toms708.gam1(a + b - 1.0)) / apb;
+                }
+                const c = ((1.0 + Toms708.gam1(a)) * (1.0 + Toms708.gam1(b))) / z;
+                return (dResult * (a0 * c)) / (1.0 + a0 / b0);
+            }
+            // C
+            // C  ALGORITHM FOR 1 .LT. B0 .LT. 8
+            // C
+            let u = Toms708.gamln1(a0);
+            const n = trunc(b0 - 1.0);
+            if (n >= 1) {
+                let c = 1.0;
+                for (let i = 1; i <= n; i++) {
+                    b0--;
+                    c *= b0 / (a0 + b0);
+                }
+                u = log(c) + u;
+            }
+            z -= u;
+            b0--;
+            const apb = a0 + b0;
+            let t;
+            if (apb <= 1.0) {
+                t = 1.0 + Toms708.gam1(apb);
+            } else {
+                t = (1.0 + Toms708.gam1(a0 + b0 - 1.0)) / apb;
+            }
+            return (a0 * Math.exp(z) * (1.0 + Toms708.gam1(b0))) / t;
         }
         // C
-        // C  procedure for a >= 8 and b >= 8
+        // C  PROCEDURE FOR A .GE. 8 AND B .GE. 8
         // C
+        let h;
         let x0;
         let y0;
         let lambda;
-        let e;
-        let h;
-        let u;
-        let v;
         if (a <= b) {
             h = a / b;
             x0 = h / (1.0 + h);
@@ -1146,7 +1118,9 @@ export class Toms708 {
             y0 = h / (1.0 + h);
             lambda = (a + b) * y - b;
         }
-        e = -lambda / a;
+
+        let e = -lambda / a;
+        let u;
         if (Math.abs(e) <= 0.6) {
             u = Toms708.rlog1(e);
         } else {
@@ -1154,8 +1128,8 @@ export class Toms708 {
         }
 
         e = lambda / b;
-
-        if (Math.abs(e) > 0.6) {
+        let v;
+        if (Math.abs(e) <= 0.6) {
             v = Toms708.rlog1(e);
         } else {
             v = e - log(y / y0);
@@ -1922,7 +1896,7 @@ export class Toms708 {
         const apb = a + b;
         const ap1 = a + 1.0;
 
-        if (n !== 1 && a > 1.0) {
+        if (n !== 1 && a >= 1.0) {
             if (apb >= 1.1 * ap1) {
                 mu = trunc(Math.abs(Toms708.exparg(1)));
                 k = trunc(Toms708.exparg(0));
@@ -2104,7 +2078,7 @@ export class Toms708 {
                     x2 = x * x;
                     t = 1.0 / x2;
                     top = (((r[0] * t + r[1]) * t + r[2]) * t + r[3]) * t + r[4];
-                    bot = (((s[0] * t + s[2]) * t + s[3]) * t + s[3]) * t + 1.0;
+                    bot = (((s[0] * t + s[1]) * t + s[2]) * t + s[3]) * t + 1.0;
                     let dResult = (c - top / (x2 * bot)) / ax;
                     dResult = 0.5 + (0.5 - Math.exp(-x2) * dResult);
 
@@ -2215,18 +2189,14 @@ export class Toms708 {
                 else return 2.0;
             }
 
-            if (ind !== 0) {
+            if (ind === 0 && (x > 100.0 || x * x > -Toms708.exparg(1))) {
+                return 0;
+            }
+            {
                 t = Math.pow(1.0 / x, 2);
                 top = (((r[0] * t + r[1]) * t + r[2]) * t + r[3]) * t + r[4];
-                bot = (((s[0] * t + s[2]) * t + s[3]) * t + s[3]) * t + 1.0;
+                bot = (((s[0] * t + s[1]) * t + s[2]) * t + s[3]) * t + 1.0;
                 dResult = (c - (t * top) / bot) / ax;
-            } else {
-                if (x > 100.0 || x * x > -Toms708.exparg(1)) {
-                    // C
-                    // C  LIMIT VALUE FOR LARGE POSITIVE X WHEN IND = 0
-                    // C
-                    return 0;
-                }
             }
         }
 
@@ -2430,10 +2400,10 @@ export class Toms708 {
         //
 
         if (l !== 0) {
-            m = Toms708.ipmpar(6);
+            m = Toms708.ipmpar(9);
             return 0.99999 * m * lnb;
         } else {
-            m = Toms708.ipmpar(7);
+            m = Toms708.ipmpar(10);
             return 0.99999 * m * lnb;
         }
     }
@@ -2699,6 +2669,17 @@ export class Toms708 {
                     q.val = 0.5 + (0.5 - p.val);
                     return;
                 }
+            } else if (a < x / 2.59) {
+                l = Toms708.rexp(z);
+                w = 0.5 + (0.5 + l);
+                q.val = (w * j - l) * g - h;
+                if (q.val < 0.0) {
+                    p.val = 1.0;
+                    q.val = 0.0;
+                    return;
+                }
+                p.val = 0.5 + (0.5 - q.val);
+                return;
             } else {
                 w = Math.exp(z);
                 p.val = w * g * (0.5 + (0.5 - j));
@@ -3293,20 +3274,20 @@ export class Toms708 {
                 // C  ADJUST ARGUMENT TO CORRESPOND TO VALUES IN FIRST
                 // C  QUADRANT AND DETERMINE SIGN
                 // C
-                n = nq / 2;
+                n = trunc(nq / 2);
                 if (n + n !== nq) {
                     w = 1.0 - w;
                 }
                 z = piov4 * w;
-                m = n / 2;
+                m = trunc(n / 2);
                 if (m + m !== n) {
                     sgn = -sgn;
                 }
                 // C
                 // C  DETERMINE FINAL VALUE FOR  -PI*COTAN(PI*X)
                 // C
-                n = (nq + 1) / 2;
-                m = n / 2;
+                n = trunc((nq + 1) / 2);
+                m = trunc(n / 2);
                 m = m + m;
                 if (m === n) {
                     // C
@@ -3331,7 +3312,7 @@ export class Toms708 {
             // C  0.5 <= X <= 3.0
             // C
             den = x;
-            upper = p1[1] * x;
+            upper = p1[0] * x;
             //
 
             for (i = 0; i < 5; i++) {
@@ -3503,7 +3484,7 @@ export class Toms708 {
         let w = 0.0;
 
         if (Math.abs(x) <= 0.15) {
-            return x * ((((p2 * x + p1) * x + 1.0) / (((q4 * x + q3) * x + q2) * x + q1)) * x + 1.0);
+            return x * (((p2 * x + p1) * x + 1.0) / ((((q4 * x + q3) * x + q2) * x + q1) * x + 1.0));
         } else {
             w = Math.exp(x);
 
@@ -3660,7 +3641,7 @@ export class Toms708 {
         }
         //else
         b = Toms708.ipmpar(4);
-        m = Toms708.ipmpar(5);
+        m = Toms708.ipmpar(8);
         return Math.pow(b, 1 - m);
     }
 }

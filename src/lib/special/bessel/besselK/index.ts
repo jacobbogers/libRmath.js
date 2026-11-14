@@ -5,7 +5,7 @@ import { K_bessel } from './Kbessel';
 
 const printer = createNS('BesselK');
 
-function BesselK(x: number, nu: number, exponScaled = false): number {
+export function BesselK(x: number, nu: number, exponScaled = false): number {
     /* NaNs propagated correctly */
     if (isNaN(x) || isNaN(nu)) return x + nu;
 
@@ -35,4 +35,3 @@ function BesselK(x: number, nu: number, exponScaled = false): number {
     return x;
 }
 
-export default BesselK;

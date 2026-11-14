@@ -1,7 +1,6 @@
-export { describe, it, expect, xit } from 'vitest';
+export { describe, it, expect } from 'vitest';
 
 import { expect } from 'vitest';
-import type { MatcherHintOptions } from 'jest-matcher-utils';
 import { isTypedArray } from 'util/types';
 
 type NumberTypes = 'Float32Array' | 'Float64Array' | 'number' | 'number[]';
@@ -252,9 +251,9 @@ expect.extend({
         cycle: boolean = true,
         hf: boolean = true
     ) {
-        const options: MatcherHintOptions = {
-            isNot: this.isNot as boolean,
-            promise: this.promise as string,
+        const options = {
+            isNot: this.isNot,
+            promise: this.promise,
             comment: ''
         };
         const typeR = typeOf(received);
@@ -290,7 +289,7 @@ expect.extend({
         }
         // check 3
         // number with array, array is more then 1 element and cycle is turned off
-        if (isNumber(received) && isMoreThenOneNumberArray(received) && cycle === false) {
+        if (isNumber(received) && isMoreThenOneNumberArray(expected) && cycle === false) {
             options.comment = 'comparing scalar with array needs cycle = true option';
             errMsg = 'Comparing received (scalar) with an array of length > 1';
             return {

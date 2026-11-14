@@ -77,7 +77,7 @@ import type { IRNGNormalType } from './lib/rng/normal/rng-types';
 import { RNGkind, setSeed, randomSeed } from './lib/rng/global-rng';
 
 // special
-import { BesselJ, BesselI, BesselK, besselY } from './lib/special/bessel';
+import { BesselJ, BesselI, BesselK, BesselY } from './lib/special/bessel';
 
 import { beta, lbeta } from './lib/special/beta';
 import { lchoose, choose } from './lib/special/choose';
@@ -238,7 +238,7 @@ const defaultObservableNoteBook = {
     BesselJ,
     BesselI,
     BesselK,
-    besselY,
+    BesselY,
     //
     beta,
     lbeta,
@@ -404,7 +404,7 @@ export {
     BesselJ,
     BesselI,
     BesselK,
-    besselY,
+    BesselY,
     //
     beta,
     lbeta,

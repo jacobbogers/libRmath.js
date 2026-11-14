@@ -1,4 +1,5 @@
-import { resolve , dirname, extname, join, basename, relative, sep } from 'node:path';
+// @ts-nocheck
+import { resolve , dirname, extname, join, relative, sep } from 'node:path';
 import { lstatSync, readdirSync } from 'node:fs';
 
                         

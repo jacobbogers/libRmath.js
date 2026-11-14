@@ -11,10 +11,6 @@ function isScalar(u: any): u is ScalarValue {
     return ['bigint', 'string', 'number', 'boolean', 'undefined'].includes(tt) || u === null;
 }
 
-function isArray(u: any): u is (ScalarValueArray | JSObject[]) {
-    return u !== null && u !== undefined && Array.isArray(u) && u.length > 0;
-}
-
 export function recursiveDescend(startNode: GeneralValue, selector: (node: GeneralValue) => GeneralValue | undefined, collector: GeneralValue[] = []) {
     // special treatment if it is an array
     if (Array.isArray(startNode) && startNode.length > 0) {

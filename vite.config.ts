@@ -8,6 +8,7 @@ export default defineConfig({
         environment: "node",
         include: [
             'src/lib/alt/**/__test__/*test.ts',
+            'src/lib/common/**/__test__/*test.ts',
             'src/lib/distributions/beta/__test__/*test.ts',
             'src/lib/distributions/binomial/__test__/*test.ts',
             'src/lib/distributions/binomial-negative/__test__/*test.ts',
